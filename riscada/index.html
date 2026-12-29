@@ -94,6 +94,10 @@ a { color: inherit; }
   .unico .opciones { margin-bottom: var(--s4); }
   .unico .pie-producto { margin-top: 0; }
 }
+.solo-pronto { display: none; }
+.pronto .solo-pronto { display: inline-block; }
+.pronto .solo-venta { display: none; }
+.avisame { text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
 .pasos a { color: var(--oxido-tinta); font-weight: 600; }
 .producto h3 { font-weight: 800; font-size: 24px; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 var(--s2); }
 .producto .que { margin: 0 0 var(--s2); }
@@ -174,11 +178,12 @@ a { color: inherit; }
       <p>Medallero hexagonal para la pared: un hexágono por medalla, y crece con cada carrera. Impreso en 3D en el taller de ArteTrofeo.</p>
       <ul class="hechos">
         <li>Envío gratis desde 50 €</li>
-        <li>En tu casa en 72 h</li>
-        <li>Pagas por Bizum</li>
-        <li>14 días para devolverlo</li>
+        <li class="solo-pronto">Próximamente</li>
+        <li class="solo-venta">En tu casa en 72 h</li>
+        <li class="solo-venta">Pagas por Bizum</li>
+        <li class="solo-venta">14 días para devolverlo</li>
       </ul>
-      <a class="boton boton-oxido" href="#hexagonal">Elegir mi pack</a>
+      <a class="boton boton-oxido" href="#hexagonal"><span class="solo-venta">Elegir mi pack</span><span class="solo-pronto">Ver los packs</span></a>
     </div>
   </section>
 
@@ -205,7 +210,7 @@ a { color: inherit; }
   </div>
 </section>
 
-<section class="seccion" aria-labelledby="como">
+<section class="seccion solo-venta" aria-labelledby="como">
   <div class="envoltura">
     <div class="seccion-cab"><h2 id="como">Cómo se pide</h2></div>
     <ol class="pasos">
@@ -267,11 +272,14 @@ a { color: inherit; }
    - pideCarrera: true = el mensaje pide el nombre de la carrera.
    ========================================================================== */
 const WHATSAPP = "34682469216";
+// true = se enseña el producto con «Próximamente» y no se puede pedir.
+// false = venta abierta.
+const PROXIMAMENTE = true;
 const ENVIO = 3.99;        // lo que cuesta el envío
 const ENVIO_GRATIS = 50;   // a partir de este importe, gratis
 
 const SECCIONES = [
-  { id: "medallas", titulo: "Elige tu pack", etiqueta: "Envío gratis desde 50 €" },
+  { id: "medallas", titulo: PROXIMAMENTE ? "Los packs" : "Elige tu pack", etiqueta: PROXIMAMENTE ? "Próximamente" : "Envío gratis desde 50 €" },
   { id: "entreno",  titulo: "Para entrenar",      etiqueta: "Bici y carrera" }
 ];
 
@@ -335,6 +343,7 @@ const PRODUCTOS_TODOS = [
 /* ========================================================================== */
 
 const PRODUCTOS = PRODUCTOS_TODOS.filter(p => !p.oculto);
+document.body.classList.toggle("pronto", PROXIMAMENTE);
 const euros = n => n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 const carrito = new Map(); // clave "id|opción" -> { producto, opcion, cantidad }
 const elegida = {};        // id -> índice de opción elegida
@@ -411,6 +420,11 @@ function refrescar(art, p) {
   else { caja.className = "precio sin"; caja.innerHTML = `Precio en breve<small>Pregúntanos por WhatsApp</small>`; }
 
   const acc = art.querySelector(".accion");
+  if (PROXIMAMENTE) {
+    const t = `Hola, avisadme cuando salga a la venta el ${p.nombre.toLowerCase()}${op ? ", " + op.nombre.toLowerCase() : ""}.`;
+    acc.innerHTML = `<a class="anadir avisame" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}">Avísame</a>`;
+    return;
+  }
   const linea = carrito.get(clave(p));
   if (!linea) {
     acc.innerHTML = `<button class="anadir" type="button">Añadir</button>`;
